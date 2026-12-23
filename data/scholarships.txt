@@ -1,0 +1,5 @@
+SCHOLARSHIPS AND LOANS (sample data for a fictional college)
+Students with 5 or more As in SPM get a 50% tuition fee waiver.
+Students with 3 or 4 As in SPM get a 25% tuition fee waiver.
+To keep the waiver, a student must keep a CGPA of 3.00 or higher.
+Eligible students may apply for a PTPTN loan after registration.

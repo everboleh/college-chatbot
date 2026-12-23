@@ -1,0 +1,6 @@
+ADMISSIONS (sample data for a fictional college)
+Bunga Raya College has three intakes a year: January, May and September.
+Diploma in Business needs SPM with at least 3 credits.
+Diploma in Information Technology needs SPM with at least 3 credits, including Mathematics.
+To apply, submit the online form with your SPM results and a copy of your identity card.
+The application fee is RM50. We reply within 7 working days.

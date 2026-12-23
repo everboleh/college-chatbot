@@ -1,0 +1,6 @@
+FEES AND PAYMENT (sample data for a fictional college)
+Diploma in Business costs RM24,000 in total.
+Diploma in Information Technology costs RM27,000 in total.
+Fees are paid each semester. There are 7 semesters.
+Students may pay by online banking or at the Finance Office.
+A full refund of tuition fees is given if a student withdraws before classes start.

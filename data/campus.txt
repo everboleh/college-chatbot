@@ -1,0 +1,5 @@
+CAMPUS LIFE (sample data for a fictional college)
+The library is open from 8.30 am to 9.00 pm, Monday to Friday.
+Hostel rooms cost RM350 a month for twin sharing.
+The Student Services Office is open from 9.00 am to 5.00 pm, Monday to Friday.
+For help that the chatbot cannot give, email help@example.edu.my.
