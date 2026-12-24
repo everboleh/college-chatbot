@@ -7,8 +7,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmb
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 # Settings (change these when testing)
-CHAT_MODEL = "gemini-3.8-flash"
-EMBED_MODEL = "gemini-embedding-001"
+# Pick models that appear in YOUR AI Studio model list (see notes below).
+CHAT_MODEL = "gemini-2.5-flash"          # supports generateContent
+EMBED_MODEL = "gemini-embedding-001"     # must support embedContent
 CHUNK_SIZE, CHUNK_OVERLAP, TOP_K = 500, 50, 3
 
 PROMPT = ChatPromptTemplate.from_template(
@@ -27,25 +28,38 @@ Question: {question}""")
 
 @st.cache_resource
 def build_database():
-    docs = [Document(page_content=open(f, encoding="utf-8").read(), metadata={"source": f})
-            for f in glob.glob("data/*.txt")]
-    splitter = RecursiveCharacterTextSplitter(chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP)
-    chunks = splitter.split_documents(docs)
-    db = Chroma(embedding_function=GoogleGenerativeAIEmbeddings(model=EMBED_MODEL),
-                persist_directory=f"db_{CHUNK_SIZE}_{CHUNK_OVERLAP}")
-    if not db.get()["ids"]:          # only embed the first time
-        db.add_documents(chunks)
+    db = Chroma(
+        embedding_function=GoogleGenerativeAIEmbeddings(model=EMBED_MODEL),
+        persist_directory=f"db_{CHUNK_SIZE}_{CHUNK_OVERLAP}",
+    )
+    if not db.get()["ids"]:  # only embed the first time
+        docs = [
+            Document(page_content=open(f, encoding="utf-8").read(), metadata={"source": f})
+            for f in sorted(glob.glob("data/*.txt"))
+        ]
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP
+        )
+        db.add_documents(splitter.split_documents(docs))
     return db
+
+
+@st.cache_resource
+def get_llm():
+    # Cache the client so we don't re-initialize it on every question.
+    return ChatGoogleGenerativeAI(model=CHAT_MODEL, temperature=0)
 
 
 def answer(question, history):
     past = "\n".join(f"{m['role']}: {m['content']}" for m in history[-4:])
-    last = [m["content"] for m in history if m["role"] == "user"][-1:]
-    found = build_database().similarity_search(" ".join(last + [question]), k=TOP_K)
+    # Search using the current question (keeps retrieval focused and fast).
+    found = build_database().similarity_search(question, k=TOP_K)
     context = "\n\n".join(d.page_content for d in found)
-    llm = ChatGoogleGenerativeAI(model=CHAT_MODEL)
-    reply = (PROMPT | llm).invoke({"context": context, "history": past, "question": question})
-    return reply.text, sorted({d.metadata["source"] for d in found})
+    reply = (PROMPT | get_llm()).invoke(
+        {"context": context, "history": past, "question": question}
+    )
+    text = reply.content if isinstance(reply.content, str) else str(reply.content)
+    return text, sorted({d.metadata["source"] for d in found})
 
 
 st.title("Bunga Raya College Help Desk")
